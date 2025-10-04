@@ -1,55 +1,79 @@
-@model IEnumerable<Parcial.Models.Curso>
+@model Parcial.Models.CursosFilterViewModel
 
 @{
-    ViewData["Title"] = "Cursos";
+    ViewData["Title"] = "Catálogo de Cursos";
 }
 
-<h1>Cursos Disponibles</h1>
+<h1>Catálogo de Cursos Activos</h1>
 
-@if (Model.Any())
+<!-- Formulario de Filtros -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Filtros de Búsqueda</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="nombreFilter" class="form-label">Nombre o Código</label>
+                    <input type="text" class="form-control" id="nombreFilter" name="nombreFilter" 
+                           value="@Model.NombreFilter" placeholder="Buscar...">
+                </div>
+                <div class="col-md-2">
+                    <label for="creditosMin" class="form-label">Créditos Mín</label>
+                    <input type="number" class="form-control" id="creditosMin" name="creditosMin" 
+                           value="@Model.CreditosMin" min="1" max="10" placeholder="Mín">
+                </div>
+                <div class="col-md-2">
+                    <label for="creditosMax" class="form-label">Créditos Máx</label>
+                    <input type="number" class="form-control" id="creditosMax" name="creditosMax" 
+                           value="@Model.CreditosMax" min="1" max="10" placeholder="Máx">
+                </div>
+                <div class="col-md-2">
+                    <label for="horarioInicioFilter" class="form-label">Horario Desde</label>
+                    <input type="time" class="form-control" id="horarioInicioFilter" name="horarioInicioFilter" 
+                           value="@(Model.HorarioInicioFilter?.ToString(@"hh\:mm"))">
+                </div>
+                <div class="col-md-2">
+                    <label for="horarioFinFilter" class="form-label">Horario Hasta</label>
+                    <input type="time" class="form-control" id="horarioFinFilter" name="horarioFinFilter" 
+                           value="@(Model.HorarioFinFilter?.ToString(@"hh\:mm"))">
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Listado de Cursos -->
+@if (Model.Cursos.Any())
 {
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Código</th>
-                <th>Nombre</th>
-                <th>Créditos</th>
-                <th>Cupo Máximo</th>
-                <th>Horario</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@Html.DisplayFor(modelItem => item.Codigo)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Creditos)</td>
-                    <td>@Html.DisplayFor(modelItem => item.CupoMaximo)</td>
-                    <td>@item.HorarioInicio.ToString(@"hh\:mm") - @item.HorarioFin.ToString(@"hh\:mm")</td>
-                    <td>
-                        @if (item.Activo)
-                        {
-                            <span class="badge bg-success">Activo</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-danger">Inactivo</span>
-                        }
-                    </td>
-                    <td>
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Detalles</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="row">
+        @foreach (var curso in Model.Cursos)
+        {
+            <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@curso.Codigo - @curso.Nombre</h5>
+                        <p class="card-text">
+                            <strong>Créditos:</strong> @curso.Creditos<br>
+                            <strong>Cupo:</strong> @curso.CupoMaximo estudiantes<br>
+                            <strong>Horario:</strong> @curso.HorarioInicio.ToString(@"hh\:mm") - @curso.HorarioFin.ToString(@"hh\:mm")
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a asp-action="Details" asp-route-id="@curso.Id" class="btn btn-outline-primary btn-sm">Ver Detalles</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
 }
 else
 {
     <div class="alert alert-warning">
-        No hay cursos disponibles.
+        No se encontraron cursos activos con los filtros aplicados.
     </div>
 }

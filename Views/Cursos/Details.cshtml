@@ -4,39 +4,101 @@
     ViewData["Title"] = "Detalles del Curso";
 }
 
-<h1>Detalles del Curso</h1>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
 
-<div>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">Código:</dt>
-        <dd class="col-sm-10">@Model.Codigo</dd>
-        
-        <dt class="col-sm-2">Nombre:</dt>
-        <dd class="col-sm-10">@Model.Nombre</dd>
-        
-        <dt class="col-sm-2">Créditos:</dt>
-        <dd class="col-sm-10">@Model.Creditos</dd>
-        
-        <dt class="col-sm-2">Cupo Máximo:</dt>
-        <dd class="col-sm-10">@Model.CupoMaximo</dd>
-        
-        <dt class="col-sm-2">Horario:</dt>
-        <dd class="col-sm-10">@Model.HorarioInicio.ToString(@"hh\:mm") - @Model.HorarioFin.ToString(@"hh\:mm")</dd>
-        
-        <dt class="col-sm-2">Estado:</dt>
-        <dd class="col-sm-10">
-            @if (Model.Activo)
-            {
-                <span class="badge bg-success">Activo</span>
-            }
-            else
-            {
-                <span class="badge bg-danger">Inactivo</span>
-            }
-        </dd>
-    </dl>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<h1>@Model.Codigo - @Model.Nombre</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Código:</dt>
+                    <dd class="col-sm-9">@Model.Codigo</dd>
+                    
+                    <dt class="col-sm-3">Nombre:</dt>
+                    <dd class="col-sm-9">@Model.Nombre</dd>
+                    
+                    <dt class="col-sm-3">Créditos:</dt>
+                    <dd class="col-sm-9">@Model.Creditos</dd>
+                    
+                    <dt class="col-sm-3">Cupo Máximo:</dt>
+                    <dd class="col-sm-9">@Model.CupoMaximo estudiantes</dd>
+                    
+                    <dt class="col-sm-3">Horario:</dt>
+                    <dd class="col-sm-9">@Model.HorarioInicio.ToString(@"hh\:mm") - @Model.HorarioFin.ToString(@"hh\:mm")</dd>
+                    
+                    <dt class="col-sm-3">Cupos Disponibles:</dt>
+                    <dd class="col-sm-9">@ViewBag.CuposDisponibles</dd>
+                    
+                    <dt class="col-sm-3">Estado:</dt>
+                    <dd class="col-sm-9">
+                        @if (Model.Activo)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactivo</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Inscripción</h5>
+            </div>
+            <div class="card-body text-center">
+                @if (ViewBag.YaInscrito)
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-check-circle"></i> Ya estás inscrito en este curso.
+                    </div>
+                    <a asp-action="Index" class="btn btn-secondary">Volver al Catálogo</a>
+                }
+                else if (ViewBag.CuposDisponibles > 0 && Model.Activo)
+                {
+                    <form asp-action="Inscribir" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <p class="text-success">
+                            <i class="fas fa-users"></i> @ViewBag.CuposDisponibles cupos disponibles
+                        </p>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-user-plus"></i> Inscribirse
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        @if (!Model.Activo) {
+                            <text>Curso no disponible para inscripción.</text>
+                        } else {
+                            <text>No hay cupos disponibles.</text>
+                        }
+                    </div>
+                    <a asp-action="Index" class="btn btn-secondary">Volver al Catálogo</a>
+                }
+            </div>
+        </div>
+    </div>
 </div>
-<div>
-    <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left"></i> Volver al Catálogo
+    </a>
 </div>
